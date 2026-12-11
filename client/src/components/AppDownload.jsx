@@ -13,10 +13,10 @@ const AppDownload = () => {
             Get instant access to thousands of jobs, apply on the go, and stay updated with the latest opportunities. Download now!
           </p>
           <div className='flex gap-4'>
-            <a href="" className='inline-block shadow-lg rounded-lg overflow-hidden'>
+            <a href="https://play.google.com/store" target="_blank" rel="noopener noreferrer" className='inline-block shadow-lg rounded-lg overflow-hidden'>
               <img className='h-12' src={assets.play_store} alt="Get it on Google Play" />
             </a>
-            <a href="" className='inline-block shadow-lg rounded-lg overflow-hidden'>
+            <a href="https://www.apple.com/app-store/" target="_blank" rel="noopener noreferrer" className='inline-block shadow-lg rounded-lg overflow-hidden'>
               <img className='h-12' src={assets.app_store} alt="Download on the App Store" />
             </a>
           </div>
