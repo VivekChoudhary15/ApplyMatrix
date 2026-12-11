@@ -37,7 +37,6 @@ const RecruiterLogin = () => {
         if (state == "Login") {
           const { data } = await axios.post(backendUrl + 'api/company/login', { email, password })
           if (data.success) {
-            console.log(data)
             setCompanyData(data.company)
             setCompanyToken(data.token)
             localStorage.setItem('companyToken', data.token)
@@ -57,7 +56,6 @@ const RecruiterLogin = () => {
           const {data} = await axios.post(backendUrl + 'api/company/register', formData)
 
           if (data.success){
-            console.log(data)
             setCompanyData(data.company)
             setCompanyToken(data.token)
             localStorage.setItem('companyToken', data.token)
@@ -70,7 +68,7 @@ const RecruiterLogin = () => {
         }
         
       }catch(error){
-        toast(error.message)
+        toast.error(error.response?.data?.message || error.message)
       }
       
     }
@@ -237,11 +235,6 @@ const RecruiterLogin = () => {
                     className="bg-transparent outline-none flex-1 text-gray-700"
                   />
                 </div>
-              </div>
-              <div className="w-full flex justify-start mt-2">
-                <button type="button" className="text-blue-600 text-sm hover:underline focus:outline-none bg-transparent px-0 py-0">
-                  Forgot password?
-                </button>
               </div>
               <button
                 type="submit"

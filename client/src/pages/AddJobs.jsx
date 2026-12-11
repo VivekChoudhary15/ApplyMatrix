@@ -1,5 +1,4 @@
- import React, { useContext, useEffect, useRef } from 'react'
-import { useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import Quill from 'quill'
 import { JobCategories, JobLocations } from '../assets/assets'
 import axios from 'axios'
@@ -9,19 +8,29 @@ import { toast } from 'react-toastify'
 const AddJobs = () => {
 
   const [title, setTitle] = useState("")
-  const [location, setLocation] = useState("")
-  const [category, setCategory] = useState("Programming")
+  // Default to the first option so the selects and the submitted values match
+  const [location, setLocation] = useState(JobLocations[0])
+  const [category, setCategory] = useState(JobCategories[0])
   const [level, setLevel] = useState("Entry Level")
   const [salary, setSalary] = useState(0)
 
   const editorRef = useRef(null);
   const quillRef = useRef(null);
 
-  const { backendUrl, companyToken } = useContext(AppContext);
+  const [submitting, setSubmitting] = useState(false)
+
+  const { backendUrl, companyToken, fetchJobs } = useContext(AppContext);
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
 
+    // Quill leaves "<p><br></p>" behind when empty, so check the plain text
+    if (!quillRef.current.getText().trim()) {
+      toast.error('Please add a job description');
+      return;
+    }
+
+    setSubmitting(true);
     try{
       const description = quillRef.current.root.innerHTML;
 
@@ -31,7 +40,7 @@ const AddJobs = () => {
         location,
         category,
         level,
-        salary
+        salary: Number(salary)
       },
       {
         headers: {
@@ -42,12 +51,16 @@ const AddJobs = () => {
         toast.success(data.message);
         setTitle("");
         setSalary(0);
-        quillRef.current.root.innerHTML = "";
+        quillRef.current.setText("");
+        // refresh the public job list
+        fetchJobs();
       } else {
         toast.error(data.message);
       }
     }catch(error){
       toast.error(error.message);
+    } finally {
+      setSubmitting(false);
     }
 
   }
@@ -61,7 +74,7 @@ const AddJobs = () => {
   }, []);
 
   return (
-    <form onSubmit={onSubmitHandler} className="max-w-2xl px-6 pt-6" action="">
+    <form onSubmit={onSubmitHandler} className="max-w-2xl px-6 pt-6 pb-10">
       <div className="mb-5">
         <p className="mb-2 font-medium">Job Title</p>
         <input
@@ -127,6 +140,7 @@ const AddJobs = () => {
         <p className="mb-2 font-medium">Salary</p>
         <input
           type="number"
+          min={0}
           placeholder='0'
           onChange={e => setSalary(e.target.value)}
           value={salary}
@@ -137,9 +151,10 @@ const AddJobs = () => {
 
       <button
         type="submit"
-        className="bg-black text-white px-7 py-2 rounded-md font-medium hover:bg-gray-900 transition"
+        disabled={submitting}
+        className="bg-black text-white px-7 py-2 rounded-md font-medium hover:bg-gray-900 transition disabled:opacity-60"
       >
-        ADD
+        {submitting ? 'ADDING...' : 'ADD'}
       </button>
     </form>
   )

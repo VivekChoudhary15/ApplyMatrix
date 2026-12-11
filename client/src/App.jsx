@@ -8,9 +8,9 @@ import { AppContext } from './context/AppContext'
 import Dashboard from './pages/Dashboard'
 import ManageJobs from './pages/ManageJobs'
 import AddJobs from './pages/AddJobs'
-import ViewApplications from './pages/VeiwApplications'
+import ViewApplications from './pages/ViewApplications'
 import 'quill/dist/quill.snow.css'
- import { ToastContainer } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 
 const App = () => {
 
@@ -19,7 +19,7 @@ const App = () => {
   return (
     <div>
       {showRecruiterLogin && <RecruiterLogin />}
-      <ToastContainer />
+      <ToastContainer position='top-right' autoClose={3000} />
       <Routes>
         <Route path='/' element={<Home />} />
         <Route path='/applications' element={<Applications />} />

@@ -1,11 +1,17 @@
-// webhooks.js
-
 import { Webhook } from 'svix';
 import User from '../models/User.js';
 
+// Build our user fields from a Clerk webhook payload
+const userFields = (data) => ({
+  email: data.email_addresses?.[0]?.email_address || '',
+  name: [data.first_name, data.last_name].filter(Boolean).join(' ') || 'User',
+  image: data.image_url || '',
+});
+
 export const clerkWebhook = async (req, res) => {
   try {
-    const payload = req.body; // The raw body is here
+    // req.body is the raw Buffer (see express.raw in server.js)
+    const payload = req.body;
     const headers = req.headers;
 
     const wh = new Webhook(process.env.CLERK_WEBHOOK_SECRET);
@@ -17,33 +23,28 @@ export const clerkWebhook = async (req, res) => {
 
     const { data, type } = evt;
 
-    // Handle the event based on its type
     switch (type) {
-      case 'user.created':
-        const userData = {
-          _id: data.id,
-          email: data.email_addresses[0].email_address,
-          name: `${data.first_name} ${data.last_name}`,
-          image: data.image_url || '',
-          resume: '',
-        };
-        await User.create(userData);
+      case 'user.created': {
+        // upsert so that webhook retries do not fail with duplicate keys
+        await User.findByIdAndUpdate(
+          data.id,
+          { ...userFields(data), $setOnInsert: { resume: '' } },
+          { upsert: true, new: true }
+        );
         break;
+      }
 
-      case 'user.updated':
-        const updatedUserData = {
-          email: data.email_addresses[0].email_address,
-          name: `${data.first_name} ${data.last_name}`,
-          image: data.image_url || '',
-        };
-        await User.findByIdAndUpdate(data.id, updatedUserData, { new: true });
+      case 'user.updated': {
+        await User.findByIdAndUpdate(data.id, userFields(data), { new: true });
         break;
+      }
 
-      case 'user.deleted':
+      case 'user.deleted': {
         if (data.id) {
           await User.findByIdAndDelete(data.id);
         }
         break;
+      }
 
       default:
         console.log(`Unhandled event type: ${type}`);

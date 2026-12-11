@@ -14,6 +14,7 @@ router.post('/apply', protectUser, applyForJob)
 // Get applied jobs data
 router.get('/applications', protectUser, getUserAppliedJobs)
 
-router.post('/update-resume', protectUser, upload.single('resume'), updateUserResume)
+// Upload / replace resume
+router.post('/update-resume',protectUser, upload.single('resume'), updateUserResume)
 
 export default router;
